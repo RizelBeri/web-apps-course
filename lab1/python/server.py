@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+PUBLIC_DIR = BASE_DIR / 'public'
 
 ROUTES = {
     '/': 'index.html',
@@ -14,27 +15,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0]
-        filename = ROUTES.get(path)
-
-        # Handling non existent pages
-        if filename is None:
-            filename = '404.html'
-            status = 404
-        else:
-            status = 200
-
-        file_path = BASE_DIR / 'public' / filename
-        content = file_path.read_text(encoding='utf-8')
-
+        filename = ROUTES.get(path, '404.html')
+        status = 200 if path in ROUTES else 404
+        try:
+            file_path = PUBLIC_DIR / filename
+            content = file_path.read_text(encoding='utf-8')
+        except OSError:
+            content = 'Not Found'
+            
         if filename.endswith('.css'):
             content_type = 'text/css; charset=utf-8'
         else:
             content_type = 'text/html; charset=utf-8'
 
+        body = content.encode('utf-8')
         self.send_response(status)
         self.send_header('Content-type', content_type)
+        self.send_header('Cpntent-Length', str(len(body)))
         self.end_headers()
-        self.wfile.write(content.encode('utf-8'))
+        self.wfile.write(body)
 
 
 
