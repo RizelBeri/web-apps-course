@@ -30,8 +30,8 @@ class Handler(BaseHTTPRequestHandler):
 
         body = content.encode('utf-8')
         self.send_response(status)
-        self.send_header('Content-type', content_type)
-        self.send_header('Cpntent-Length', str(len(body)))
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
